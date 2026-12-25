@@ -1,7 +1,7 @@
 name: wUtilities
 version: '${version}'
 main: com.wworldmap.utils.paper.WorldMapUtilsPlugin
-description: Lets servers control which wWorldMap and wWaypoints client features are available.
+description: Lets servers control which wWorldMap, wWaypoints and wTrapping client features are available.
 authors: [wSmoothie, literal.uu]
 api-version: '1.20'
 folia-supported: true

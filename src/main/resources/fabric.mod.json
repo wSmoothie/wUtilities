@@ -4,7 +4,7 @@
 	"version": "${version}",
 	"name": "wUtilities",
 	"icon": "icon.png",
-	"description": "Lets servers control which wWorldMap and wWaypoints client features are available.",
+	"description": "Lets servers control which wWorldMap, wWaypoints and wTrapping client features are available.",
 	"authors": ["wSmoothie", "literal.uu"],
 	"license": "All Rights Reserved",
 	"environment": "server",

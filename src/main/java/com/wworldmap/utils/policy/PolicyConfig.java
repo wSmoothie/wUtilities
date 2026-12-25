@@ -29,10 +29,18 @@ public final class PolicyConfig {
 		disable-wwaypoints=false
 
 		# Comma-separated wWaypoints feature IDs to disable.
-		# entire-mod              - Disable all wWaypoints behavior.
+		# entire-mod              - Disable all wWaypoints behavior. This also disables wTrapping.
+		disabled-wwaypoints-features=
+
+		# Disable every wTrapping feature.
+		disable-wtrapping=false
+
+		# Comma-separated wTrapping feature IDs to disable. These also apply to older
+		# wWaypoints versions that still include these features.
+		# entire-mod              - Disable all wTrapping behavior.
 		# sneak-modifications     - Disable non-vanilla sneak changes; basic Toggle Sneak remains available.
 		# sign-modifications      - Disable sign editor popup suppression.
-		disabled-wwaypoints-features=
+		disabled-wtrapping-features=
 		""";
 
 	private PolicyConfig() {}
@@ -81,7 +89,29 @@ public final class PolicyConfig {
 			else warnings.accept("Unknown disabled wWaypoints feature ID: " + id);
 		}
 
+		waypointsMask |= trappingMask(properties, warnings);
+
 		return new UtilityPolicy(new FeaturePolicy(worldMapMask), new WaypointsPolicy(waypointsMask));
+	}
+
+	/** wTrapping shares the wWaypoints policy, so its section adds to the same mask. */
+	private static int trappingMask(Properties properties, Consumer<String> warnings) {
+		int moved = WaypointsFeature.SNEAK_MODIFICATIONS.mask() | WaypointsFeature.SIGN_MODIFICATIONS.mask();
+		// Older wWaypoints clients ignore the wTrapping bit, so also send the features they still include.
+		int entireMod = WaypointsFeature.WTRAPPING.mask() | moved;
+		int mask = parseBoolean(properties.getProperty("disable-wtrapping"),
+			false, "disable-wtrapping", warnings) ? entireMod : 0;
+		for (String rawId : valueOrEmpty(properties.getProperty("disabled-wtrapping-features")).split(",")) {
+			String id = normalize(rawId);
+			switch (id) {
+				case "" -> { }
+				case "entire-mod" -> mask |= entireMod;
+				case "sneak-modifications" -> mask |= WaypointsFeature.SNEAK_MODIFICATIONS.mask();
+				case "sign-modifications" -> mask |= WaypointsFeature.SIGN_MODIFICATIONS.mask();
+				default -> warnings.accept("Unknown disabled wTrapping feature ID: " + id);
+			}
+		}
+		return mask;
 	}
 
 	private static String first(Properties properties, String preferred, String legacy) {

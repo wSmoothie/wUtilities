@@ -2,7 +2,7 @@
 
 You do not need to depend on wUtilities. Implement the applicable two-field protocol in [PROTOCOL.md](PROTOCOL.md) and send it on `wworldmap:policy` or `wwaypoints:policy`.
 
-The example below sends wWorldMap protocol v1. To send wWaypoints policy, use channel `wwaypoints:policy`, the same version byte `1`, and the wWaypoints bit table from the protocol specification.
+The example below sends wWorldMap protocol v1. To send wWaypoints policy, use channel `wwaypoints:policy`, the same version byte `1`, and the wWaypoints bit table from the protocol specification. wTrapping follows the same policy.
 
 ## Bukkit/Paper example
 

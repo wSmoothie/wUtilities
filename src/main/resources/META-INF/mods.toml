@@ -8,7 +8,7 @@ version="${version}"
 displayName="wUtilities"
 logoFile="icon.png"
 authors="wSmoothie, literal.uu"
-description='''Lets servers control which wWorldMap and wWaypoints client features are available.'''
+description='''Lets servers control which wWorldMap, wWaypoints and wTrapping client features are available.'''
 displayTest="IGNORE_ALL_VERSION"
 
 [[dependencies.wutilities]]

@@ -24,7 +24,8 @@ final class PolicyConfigTest {
 		String generatedConfig = Files.readString(path);
 		assertTrue(generatedConfig.contains("disable-wworldmap=false"));
 		assertTrue(generatedConfig.contains("disabled-wwaypoints-features="));
-		assertTrue(generatedConfig.contains("sign-modifications"));
+		assertTrue(generatedConfig.contains("disabled-wtrapping-features="));
+		assertTrue(generatedConfig.indexOf("sign-modifications") > generatedConfig.indexOf("disable-wtrapping="));
 		assertTrue(generatedConfig.contains("basic Toggle Sneak remains available"));
 		assertFalse(generatedConfig.contains("death-waypoints"));
 		assertFalse(generatedConfig.contains("chat-coordinate-capture"));
@@ -92,7 +93,7 @@ final class PolicyConfigTest {
 
 		assertEquals(0, policy.waypoints().disabledMask());
 		assertEquals(3, warnings.size());
-		assertEquals(3, WaypointsFeature.values().length);
+		assertEquals(4, WaypointsFeature.values().length);
 	}
 
 	@Test
@@ -102,5 +103,43 @@ final class PolicyConfigTest {
 		assertEquals(0x05, PolicyConfig.load(path, null).waypoints().disabledMask());
 		Files.writeString(path, "disabled-wwaypoints-features=entire-mod\n");
 		assertEquals(0x01, PolicyConfig.load(path, null).waypoints().disabledMask());
+	}
+
+	@Test
+	void existingWaypointsRestrictionsKeepTheirMeaning() throws Exception {
+		assertMask("disabled-wwaypoints-features=sneak-modifications\n", 0x02);
+		assertMask("disabled-wwaypoints-features=sign_modifications\n", 0x04);
+		assertMask("disable-wwaypoints=true\n", 0x01);
+	}
+
+	@Test
+	void trappingSectionRestrictsTheSameFeaturesWithoutDisablingWaypoints() throws Exception {
+		assertMask("disabled-wtrapping-features=sneak-modifications\n", 0x02);
+		assertMask("disabled-wtrapping-features=sign_modifications\n", 0x04);
+		// Older wWaypoints clients ignore 0x08 but still honor the sneak and sign bits.
+		assertMask("disable-wtrapping=true\n", 0x0E);
+		assertMask("disabled-wtrapping-features=entire-mod\n", 0x0E);
+	}
+
+	@Test
+	void oldAndNewSectionsCombine() throws Exception {
+		assertMask("disabled-wwaypoints-features=sneak-modifications\ndisabled-wtrapping-features=sign-modifications\n", 0x06);
+	}
+
+	@Test
+	void invalidTrappingSettingsWarnWithoutRestrictingAnything() throws Exception {
+		Path path = temporaryDirectory.resolve(PolicyConfig.FILE_NAME);
+		Files.writeString(path, "disable-wtrapping=maybe\ndisabled-wtrapping-features=nick-hider\n");
+		var warnings = new ArrayList<String>();
+		assertEquals(0, PolicyConfig.load(path, warnings::add).waypoints().disabledMask());
+		assertEquals(2, warnings.size());
+	}
+
+	private void assertMask(String config, int expected) throws Exception {
+		Path path = temporaryDirectory.resolve(PolicyConfig.FILE_NAME);
+		Files.writeString(path, config);
+		var warnings = new ArrayList<String>();
+		assertEquals(expected, PolicyConfig.load(path, warnings::add).waypoints().disabledMask(), config);
+		assertTrue(warnings.isEmpty(), config);
 	}
 }
