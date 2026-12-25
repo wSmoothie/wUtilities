@@ -28,22 +28,27 @@ Policies are connection-scoped. Each client resets to unrestricted local behavio
 
 A policy disabling player and entity radar has mask `0x06` and bytes `01 06`.
 
-## wWaypoints policy
+## wWaypoints and wTrapping policy
+
+wTrapping is an add-on that requires wWaypoints and reads the policy wWaypoints receives. It has no channel of its own.
 
 - Channel: `wwaypoints:policy`
 - Protocol version: `1`
 
 | Bit | Mask | Configuration ID | Effect |
 | ---: | ---: | --- | --- |
-| 0 | `0x01` | `entire-mod` | Disable all wWaypoints behavior and integration for this connection. |
+| 0 | `0x01` | `entire-mod` | Disable all wWaypoints behavior and integration for this connection, including wTrapping. |
 | 1 | `0x02` | `sneak-modifications` | Disable non-vanilla sneak input/interaction changes and container persistence; basic Toggle Sneak and its indicator remain available. |
 | 2 | `0x04` | `sign-modifications` | Disable sign editor popup suppression, restoring the vanilla sign editor. |
+| 3 | `0x08` | `disable-wtrapping` | Disable all wTrapping behavior for this connection. |
 
 Bit 0 overrides every feature-specific bit. `sneak_modifications` and other underscore forms are accepted as configuration aliases, but the canonical IDs use hyphens.
 
-These are the three supported restrictions in protocol version `1`. Death waypoints, chat-coordinate capture, and Hoplite helpers can only be restricted through `entire-mod`. Bits 3 and above are unassigned and ignored.
+Bits 1 and 2 cover features that moved from wWaypoints to wTrapping. They can be configured in either section. Bit 3 was added later: older wWaypoints clients ignore it, so wUtilities sends `0x0E` for `disable-wtrapping` to restrict the sneak and sign features they still include.
 
-A policy disabling sneak and sign modifications has mask `0x06` and bytes `01 06`. The two restrictions are independent. Neither feature-specific restriction disables basic Toggle Sneak; only `entire-mod` disables the mod completely.
+These are the four supported restrictions in protocol version `1`. Death waypoints, chat-coordinate capture, and Hoplite helpers can only be restricted through `entire-mod`. Bits 4 and above are unassigned and ignored.
+
+A policy disabling sneak and sign modifications has mask `0x06` and bytes `01 06`. The two restrictions are independent. Neither feature-specific restriction disables basic Toggle Sneak; only `entire-mod` disables a mod completely.
 
 ## Compatibility and trust
 
